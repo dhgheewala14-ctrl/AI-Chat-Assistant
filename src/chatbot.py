@@ -6,20 +6,18 @@ from groq import Groq
 
 load_dotenv()
 
-
-def get_api_key():
+def get_api_key(key_name):
     try:
-        key = st.secrets.get("GROQ_API_KEY")
-        if key:
-            return str(key).strip()
+        value = st.secrets.get(key_name)
+        if value:
+            return value
     except Exception:
         pass
 
-    key = os.getenv("GROQ_API_KEY")
-    return key.strip() if key else None
+    return os.getenv(key_name)
 
 
-GROQ_API_KEY = get_api_key()
+GROQ_API_KEY = get_api_key("GROQ_API_KEY")
 
 groq_client = (
     Groq(api_key=GROQ_API_KEY)
@@ -33,21 +31,16 @@ def get_ai_response(user_message, history=None):
         return "Please enter a message."
 
     if not groq_client:
-        return "Groq API key is missing. Check your configuration."
+        return "Groq API key is missing."
 
     messages = [
-        {
-            "role": "system",
-            "content": "You are a helpful AI assistant."
-        }
+        {"role": "system", "content": "You are a helpful AI assistant."}
     ]
 
     messages.extend(history or [])
-
-    messages.append({
-        "role": "user",
-        "content": user_message
-    })
+    messages.append(
+        {"role": "user", "content": user_message}
+    )
 
     try:
         response = groq_client.chat.completions.create(
@@ -57,26 +50,15 @@ def get_ai_response(user_message, history=None):
             max_tokens=500
         )
 
-        return response.choices[0].message.content or "No response received."
+        return response.choices[0].message.content
 
     except Exception as error:
-        error_message = str(error)
-        print("Groq API Error:", error_message)
+        print("API Error:", error)
 
-        if "401" in error_message or "invalid_api_key" in error_message:
-            return "Groq API key is invalid. Check your configuration."
+        if "429" in str(error):
+            return "Groq API quota exceeded. Try again later."
 
-        if "429" in error_message:
-            return "Groq API quota exceeded. Please try again later."
+        if "503" in str(error):
+            return "AI service is temporarily unavailable."
 
-        if "503" in error_message or "UNAVAILABLE" in error_message:
-            return "Groq service is temporarily unavailable."
-
-        return "Groq API request failed. Please check the application logs."
-
-
-if __name__ == "__main__":
-    question = "What is Generative AI?"
-
-    print("You:", question)
-    print("\nAI Assistant:", get_ai_response(question))
+        return f"API Error: {error}"

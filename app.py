@@ -44,7 +44,7 @@ if user_input:
             history = st.session_state.messages[:-1]
             response = get_ai_response(
     user_input,
-    history=st.session_state.messages[:-1]
+    history=conversation_history
 )
             st.markdown(response)
 
