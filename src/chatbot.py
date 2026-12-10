@@ -1,15 +1,21 @@
-
 import os
-import time
+import streamlit as st
 from dotenv import load_dotenv
-from google import genai
-from groq import Groq
 
 load_dotenv()
 
-# Load API keys
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+def get_api_key(key_name):
+    try:
+        value = st.secrets.get(key_name)
+        if value:
+            return value
+    except Exception:
+        pass
+
+    return os.getenv(key_name)
+
+GROQ_API_KEY = get_api_key("GROQ_API_KEY")
+GEMINI_API_KEY = get_api_key("GEMINI_API_KEY")
 
 # Initialize clients only when keys are available
 gemini_client = (
