@@ -8,7 +8,7 @@ st.set_page_config(
 )
 
 st.title("🤖 AI Chat Assistant")
-st.caption("Powered by Gemini and Groq")
+st.caption("Powered by Groq")
 
 # Provider selection
 provider = st.sidebar.selectbox(
@@ -42,7 +42,10 @@ if user_input:
     with st.chat_message("assistant"):
         with st.spinner("Thinking..."):
             history = st.session_state.messages[:-1]
-            response = get_ai_response(user_input, provider, history)
+            response = get_ai_response(
+    user_input,
+    history=st.session_state.messages[:-1]
+)
             st.markdown(response)
 
     st.session_state.messages.append({
