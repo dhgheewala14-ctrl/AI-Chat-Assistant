@@ -8,7 +8,6 @@ from sentence_transformers import SentenceTransformer
 class VectorStore:
 
     def __init__(self):
-
         self.embedding_model = SentenceTransformer(
             "all-MiniLM-L6-v2"
         )
@@ -39,8 +38,8 @@ class VectorStore:
         metadatas = [
             {
                 "page": int(chunk["page"]),
-                "document_id": chunk["document_id"],
-                "source": chunk["source"]
+                "document_id": str(chunk["document_id"]),
+                "source": str(chunk["source"])
             }
             for chunk in chunks
         ]
@@ -82,12 +81,11 @@ class VectorStore:
 
         if document_id:
             where = {
-                "document_id": document_id
+                "document_id": str(document_id)
             }
 
             matching = self.collection.get(
-                where=where,
-                include=["metadatas"]
+                where=where
             )
 
             total_documents = len(matching["ids"])
@@ -199,13 +197,34 @@ class VectorStore:
 
     def delete_document(self, document_id):
 
-        if not document_id:
-            return
+        try:
 
-        self.collection.delete(
-            where={
-                "document_id": document_id
-            }
-        )
+            results = self.collection.get(
+                where={
+                    "document_id": str(document_id)
+                }
+            )
 
-        print("Deleted document:", document_id)
+            ids_to_delete = results.get("ids", [])
+
+            if not ids_to_delete:
+                print(
+                    f"No chunks found for document: {document_id}"
+                )
+                return False
+
+            self.collection.delete(
+                ids=ids_to_delete
+            )
+
+            print(
+                f"Successfully deleted document: {document_id} "
+                f"({len(ids_to_delete)} chunks)"
+            )
+
+            return True
+
+        except Exception as error:
+
+            print(f"Document deletion failed: {error}")
+            raise
