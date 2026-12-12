@@ -29,6 +29,7 @@ class VectorStore:
     def add_documents(self, chunks):
 
         if not chunks:
+            print("No chunks provided.")
             return
 
         documents = [
@@ -74,6 +75,9 @@ class VectorStore:
         min_similarity=None
     ):
 
+        if not query or not query.strip():
+            return []
+
         where = None
 
         if document_id:
@@ -92,6 +96,7 @@ class VectorStore:
             total_documents = self.collection.count()
 
         if total_documents == 0:
+            print("Vector database is empty.")
             return []
 
         query_embedding = self.embedding_model.encode(
@@ -114,9 +119,9 @@ class VectorStore:
 
         results = self.collection.query(**query_args)
 
-        documents = results["documents"][0]
-        metadatas = results["metadatas"][0]
-        distances = results["distances"][0]
+        documents = results["documents"][0] or []
+        metadatas = results["metadatas"][0] or []
+        distances = results["distances"][0] or []
 
         retrieved_chunks = []
 
@@ -135,10 +140,10 @@ class VectorStore:
 
             print("\nSource:", metadata.get("source"))
             print("Page:", metadata.get("page"))
+            print("Distance:", round(distance, 4))
             print("Similarity:", round(similarity, 4))
             print("Content:", document[:300])
 
-            # Optional similarity filtering
             if (
                 min_similarity is not None
                 and similarity < min_similarity
@@ -193,6 +198,9 @@ class VectorStore:
     # ---------------------------------
 
     def delete_document(self, document_id):
+
+        if not document_id:
+            return
 
         self.collection.delete(
             where={

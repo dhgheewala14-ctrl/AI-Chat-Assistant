@@ -2,25 +2,51 @@
 from src.vector_store import VectorStore
 from src.rag_pipeline import answer_question
 
-# Initialize vector database
-store = VectorStore()
+def main():
+    store = VectorStore()
 
-# Add sample document information
-chunks = [
-    "Python is a popular programming language.",
-    "Python is widely used in artificial intelligence.",
-    "RAG stands for Retrieval-Augmented Generation.",
-    "RAG retrieves relevant information before generating an answer.",
-    "ChromaDB is a vector database used to store embeddings."
-]
+    chunks = [
+        {
+            "text": "Python is a popular programming language.",
+            "page": 1,
+            "document_id": "rag_test",
+            "source": "Test.pdf"
+        },
+        {
+            "text": "Machine learning is a subset of artificial intelligence.",
+            "page": 2,
+            "document_id": "rag_test",
+            "source": "Test.pdf"
+        },
+        {
+            "text": "RAG means Retrieval Augmented Generation.",
+            "page": 3,
+            "document_id": "rag_test",
+            "source": "Test.pdf"
+        }
+    ]
 
-store.add_documents(chunks)
+    try:
+        print("TEST 1: Adding documents")
 
-# Ask a question
-question = "What is RAG?"
+        store.add_documents(chunks)
 
-print("You:", question)
+        print("TEST 2: Asking a question")
 
-response = answer_question(question, store)
+        answer = answer_question(
+            "What is machine learning?",
+            store,
+            document_id="rag_test"
+        )
 
-print("\nAI Assistant:", response)
+        print("\nANSWER:")
+        print(answer)
+
+        print("\nRAG TEST PASSED!")
+
+    finally:
+        store.delete_document("rag_test")
+
+
+if __name__ == "__main__":
+    main()
